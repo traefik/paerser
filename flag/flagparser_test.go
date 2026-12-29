@@ -382,3 +382,29 @@ func TestParse_Errors(t *testing.T) {
 		})
 	}
 }
+
+func TestParse_repeatedSliceFlagInMap(t *testing.T) {
+	type element struct {
+		EntryPoints map[string]*struct {
+			HTTP struct {
+				Middlewares []string
+			}
+		}
+	}
+
+	args := []string{
+		"--entrypoints.web.http.middlewares=a",
+		"--entrypoints.web.http.middlewares=b",
+	}
+
+	// getFlagType ranges over a map, so run it a few times to hit
+	// different iteration orders.
+	for range 100 {
+		fl, err := Parse(args, &element{})
+		require.NoError(t, err)
+
+		assert.Equal(t, map[string]string{
+			"traefik.entrypoints.web.http.middlewares": "a,b",
+		}, fl)
+	}
+}
