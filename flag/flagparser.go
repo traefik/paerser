@@ -131,7 +131,7 @@ func (f *flagSet) getFlagType(name string) reflect.Kind {
 	for n, k := range f.flagTypes {
 		if strings.Contains(n, parser.MapNamePlaceholder) {
 			p := strings.NewReplacer(".", `\.`, parser.MapNamePlaceholder, `([^.]+)`).Replace(n)
-			if regexp.MustCompile(p).MatchString(neutral) {
+			if regexp.MustCompile("^" + p + "$").MatchString(neutral) {
 				return k
 			}
 		}
